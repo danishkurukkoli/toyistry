@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" width="1600" height="700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b3fa8"/>
+      <stop offset="55%" stop-color="#1256d6"/>
+      <stop offset="100%" stop-color="#0a2f7a"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffc720" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ffb300" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Left side is deliberately calm and dark: the site overlays its badge,
+         headline and buttons there, and they must stay readable. -->
+    <linearGradient id="calm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06204f" stop-opacity="0.92"/>
+      <stop offset="60%" stop-color="#06204f" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#06204f" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="700" fill="url(#bg)"/>
+
+  <!-- Speed stripes -->
+  <g opacity="0.14" fill="#ffffff">
+    <rect x="820" y="90"  width="780" height="26" rx="13"/>
+    <rect x="900" y="190" width="700" height="26" rx="13"/>
+    <rect x="760" y="290" width="840" height="26" rx="13"/>
+    <rect x="960" y="390" width="640" height="26" rx="13"/>
+    <rect x="860" y="490" width="740" height="26" rx="13"/>
+    <rect x="1020" y="590" width="580" height="26" rx="13"/>
+  </g>
+
+  <!-- Starburst wedge, echoing the yellow burst in the reference -->
+  <g transform="translate(1290,350)" opacity="0.5">
+    <g fill="url(#ray)">
+      <polygon points="0,0 300,-60 300,-14"/>
+      <polygon points="0,0 300,60 300,14"/>
+      <polygon points="0,0 250,-190 280,-150"/>
+      <polygon points="0,0 250,190 280,150"/>
+      <polygon points="0,0 120,-280 170,-250"/>
+      <polygon points="0,0 120,280 170,250"/>
+    </g>
+  </g>
+
+  <!-- Yellow accent shard -->
+  <polygon points="1180,0 1600,0 1600,210 1300,140" fill="#ffc720" opacity="0.95"/>
+  <polygon points="1600,700 1180,700 1330,560 1600,520" fill="#ffc720" opacity="0.85"/>
+
+  <!-- Angled highlight sweep -->
+  <polygon points="640,700 1080,0 1240,0 800,700" fill="#ffffff" opacity="0.06"/>
+
+  <rect width="1600" height="700" fill="url(#calm)"/>
+</svg>

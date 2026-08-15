@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+/*
+  ─────────────────────────────────────────────────────────────────────────────
+  Toyistry design system
+  ─────────────────────────────────────────────────────────────────────────────
+  A bright, high-contrast toy-retail palette: deep ink navy for type and dark
+  panels, coral for every primary action, and a set of candy accents used to
+  colour-block sections so no two bands of the page look alike.
+
+  The built-in Tailwind scales are redefined rather than find-replaced across
+  the whole app, so pages we haven't rebuilt by hand (checkout, account, admin)
+  inherit the new brand automatically:
+
+    zinc / slate / neutral  →  ink-tinted neutrals
+    stone                   →  dark navy panels + sand tints
+    amber                   →  coral (the primary action colour)
+    orange                  →  sunshine yellow
+
+  New sections use the semantic names directly: coral, sun, mint, sky, grape.
+*/
+
+:root {
+  --background: #fffaf3;
+  --foreground: #191740;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-baloo);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* ── Neutrals: ink-tinted ───────────────────────────────────────────── */
+  --color-zinc-50: #f8f8fc;
+  --color-zinc-100: #f0f0f8;
+  --color-zinc-200: #e3e3ef;
+  --color-zinc-300: #cacadb;
+  --color-zinc-400: #9c9cba;
+  --color-zinc-500: #6f6f92;
+  --color-zinc-600: #52527a;
+  --color-zinc-700: #3b3b63;
+  --color-zinc-800: #28284b;
+  --color-zinc-900: #191740;
+  --color-zinc-950: #100e2b;
+
+  --color-slate-50: #f8f8fc;
+  --color-slate-100: #f0f0f8;
+  --color-slate-200: #e3e3ef;
+  --color-slate-300: #cacadb;
+  --color-slate-400: #9c9cba;
+  --color-slate-500: #6f6f92;
+  --color-slate-600: #52527a;
+  --color-slate-700: #3b3b63;
+  --color-slate-800: #28284b;
+  --color-slate-900: #191740;
+  --color-slate-950: #100e2b;
+
+  --color-neutral-50: #f8f8fc;
+  --color-neutral-100: #f0f0f8;
+  --color-neutral-200: #e3e3ef;
+  --color-neutral-300: #cacadb;
+  --color-neutral-400: #9c9cba;
+  --color-neutral-500: #6f6f92;
+  --color-neutral-600: #52527a;
+  --color-neutral-700: #3b3b63;
+  --color-neutral-800: #28284b;
+  --color-neutral-900: #191740;
+  --color-neutral-950: #100e2b;
+
+  /* ── Dark panels + sand tints ───────────────────────────────────────── */
+  --color-stone-50: #fffaf3;
+  --color-stone-100: #fff3e6;
+  --color-stone-200: #fde7d2;
+  --color-stone-300: #f6d3b2;
+  --color-stone-400: #a9a5c4;
+  --color-stone-500: #7a7796;
+  --color-stone-600: #55527d;
+  --color-stone-700: #3a3768;
+  --color-stone-800: #262350;
+  --color-stone-900: #1a1740;
+  --color-stone-950: #110f2c;
+
+  /* ── Coral: the primary action colour ───────────────────────────────── */
+  --color-amber-50: #fff1ee;
+  --color-amber-100: #ffe0da;
+  --color-amber-200: #ffc2b6;
+  --color-amber-300: #ff9c88;
+  --color-amber-400: #ff7a61;
+  --color-amber-500: #ff5a45;
+  --color-amber-600: #ed3f28;
+  --color-amber-700: #c62f1c;
+  --color-amber-800: #9e2617;
+  --color-amber-900: #7c1f14;
+
+  --color-coral-50: #fff1ee;
+  --color-coral-100: #ffe0da;
+  --color-coral-200: #ffc2b6;
+  --color-coral-300: #ff9c88;
+  --color-coral-400: #ff7a61;
+  --color-coral-500: #ff5a45;
+  --color-coral-600: #ed3f28;
+  --color-coral-700: #c62f1c;
+  --color-coral-800: #9e2617;
+  --color-coral-900: #7c1f14;
+
+  /* ── Sunshine ───────────────────────────────────────────────────────── */
+  --color-orange-200: #ffeaae;
+  --color-orange-300: #ffe08a;
+  --color-orange-400: #ffd25f;
+  --color-orange-500: #ffc93c;
+  --color-orange-600: #f0b01f;
+
+  --color-sun-50: #fffaeb;
+  --color-sun-100: #fff3cc;
+  --color-sun-200: #ffeaae;
+  --color-sun-300: #ffe08a;
+  --color-sun-500: #ffc93c;
+  --color-sun-600: #f0b01f;
+  --color-sun-700: #c48a0d;
+
+  /* ── Mint ───────────────────────────────────────────────────────────── */
+  --color-mint-50: #ecfdf6;
+  --color-mint-100: #d2f9e9;
+  --color-mint-200: #a8f0d4;
+  --color-mint-300: #6fe3bb;
+  --color-mint-500: #2fd3a5;
+  --color-mint-600: #16a97f;
+  --color-mint-700: #0f7f60;
+
+  /* ── Sky ────────────────────────────────────────────────────────────── */
+  --color-sky-50: #eef7ff;
+  --color-sky-100: #d8ecff;
+  --color-sky-200: #b4dbff;
+  --color-sky-300: #82c3fa;
+  --color-sky-500: #4ea8f0;
+  --color-sky-600: #2b86d1;
+  --color-sky-700: #1f66a3;
+
+  /* ── Grape ──────────────────────────────────────────────────────────── */
+  --color-grape-50: #f4f1ff;
+  --color-grape-100: #e8e2ff;
+  --color-grape-200: #d3c8ff;
+  --color-grape-300: #b3a1ff;
+  --color-grape-500: #7c5cff;
+  --color-grape-600: #6039e8;
+  --color-grape-700: #4a2bb8;
+
+  /* ── Cream surfaces ─────────────────────────────────────────────────── */
+  --color-cream-50: #fffaf3;
+  --color-cream-100: #fff3e6;
+  --color-cream-200: #fde7d2;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-baloo), var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #ff5a45;
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cacadb;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9c9cba;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Brand mark ────────────────────────────────────────────────────────── */
+.logo-mark {
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* ── Chunky "sticker" treatment used on badges and age chips ───────────── */
+.sticker {
+  box-shadow: 0 2px 0 0 rgb(25 23 64 / 0.14);
+}
+.sticker-tilt {
+  transform: rotate(-3deg);
+}
+
+/* A pressed-button feel: the card lifts, the shadow shortens. */
+.lift {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.25s ease;
+}
+.lift:hover {
+  transform: translateY(-4px);
+}
+
+/* ── Scrolling value-prop ticker in the top bar ────────────────────────── */
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-ticker {
+  animation: ticker 26s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker { animation: none; }
+}
+
+/* ── Soft floating blobs behind hero art ───────────────────────────────── */
+@keyframes float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(3deg); }
+}
+.animate-float {
+  animation: float-slow 7s ease-in-out infinite;
+}
+.animate-float-delayed {
+  animation: float-slow 8s ease-in-out 1.2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-float-delayed { animation: none; }
+}
+
+/* Wavy divider between colour-blocked sections. */
+.edge-wave {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V12c100-16 200 16 300 8s200-24 300-16 200 24 300 16 200-24 300-8v28z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V12c100-16 200 16 300 8s200-24 300-16 200 24 300 16 200-24 300-8v28z' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* Mobile tab bar clearance so the last section is never hidden behind it. */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

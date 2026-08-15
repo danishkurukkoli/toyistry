@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" width="1600" height="700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7a2e00"/>
+      <stop offset="50%" stop-color="#e07c00"/>
+      <stop offset="100%" stop-color="#ffb300"/>
+    </linearGradient>
+    <linearGradient id="calm2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3d1600" stop-opacity="0.92"/>
+      <stop offset="60%" stop-color="#3d1600" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3d1600" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ray2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="700" fill="url(#bg2)"/>
+
+  <!-- Concentric burst -->
+  <g transform="translate(1240,350)" opacity="0.35">
+    <circle r="300" fill="none" stroke="#ffffff" stroke-width="14" opacity="0.35"/>
+    <circle r="230" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.30"/>
+    <circle r="160" fill="none" stroke="#ffffff" stroke-width="10" opacity="0.25"/>
+  </g>
+
+  <g transform="translate(1240,350)" opacity="0.45" fill="url(#ray2)">
+    <polygon points="0,0 320,-70 320,-18"/>
+    <polygon points="0,0 320,70 320,18"/>
+    <polygon points="0,0 260,-210 300,-165"/>
+    <polygon points="0,0 260,210 300,165"/>
+  </g>
+
+  <!-- Deep blue shards for contrast against the amber -->
+  <polygon points="1230,0 1600,0 1600,180 1340,120" fill="#0b3fa8" opacity="0.9"/>
+  <polygon points="1600,700 1240,700 1380,570 1600,545" fill="#0b3fa8" opacity="0.8"/>
+
+  <polygon points="600,700 1030,0 1180,0 750,700" fill="#ffffff" opacity="0.07"/>
+
+  <rect width="1600" height="700" fill="url(#calm2)"/>
+</svg>

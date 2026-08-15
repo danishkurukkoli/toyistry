@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import { isAdmin } from "@/lib/auth";
+import { PRODUCTS_TAG } from "@/lib/server-data";
 
 export async function GET(req: NextRequest) {
   try {
@@ -66,6 +68,8 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const body = await req.json();
     const product = await Product.create(body);
+    // The homepage rails are cached server-side; drop them so a new product shows up.
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
     console.error("POST /api/products error:", error);

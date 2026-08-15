@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck, Truck, Gift, MessageCircle, ArrowRight } from "lucide-react";
 import HeroBanner from "@/components/HeroBanner";
+import { getBanners, getRailProducts } from "@/lib/server-data";
 import CategoryBento from "@/components/home/CategoryBento";
 import GiftFinder from "@/components/home/GiftFinder";
 import ProductRail from "@/components/home/ProductRail";
@@ -105,12 +106,34 @@ function ClosingCTA() {
   );
 }
 
-export default function Home() {
+// Regenerated at most once a minute: the hero and its image ship inside the
+// cached HTML, so a visitor sees the banner on first paint instead of after
+// hydration + an API call.
+export const revalidate = 60;
+
+export default async function Home() {
+  const [rows, bestSellers, newArrivals] = await Promise.all([
+    getBanners(),
+    getRailProducts(true, 8),
+    getRailProducts(false, 8),
+  ]);
+  const banners = rows.map((b) => ({
+    image: b.image,
+    badge: b.badge,
+    title: b.title,
+    highlight: b.highlight,
+    description: b.description,
+    cta: { label: b.ctaLabel, href: b.ctaHref },
+    ctaSecondary: { label: b.ctaSecondaryLabel, href: b.ctaSecondaryHref },
+    gradient: "",
+  }));
+
   return (
     <>
-      <HeroBanner />
+      <HeroBanner initialBanners={banners} />
       <TrustStrip />
       <ProductRail
+        initialProducts={bestSellers}
         title="Best sellers"
         subtitle="The toys parents reorder for every birthday party"
         filter={{ featured: true }}
@@ -120,6 +143,7 @@ export default function Home() {
       <CategoryBento />
       <GiftFinder />
       <ProductRail
+        initialProducts={newArrivals}
         title="New this week"
         subtitle="Just landed on the toy shelf"
         limit={8}

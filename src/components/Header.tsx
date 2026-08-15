@@ -99,6 +99,7 @@ export default function Header() {
                 width={851}
                 height={249}
                 priority
+                sizes="(max-width: 1024px) 96px, 124px"
                 className="logo-mark h-7 lg:h-9 w-auto"
               />
             </Link>

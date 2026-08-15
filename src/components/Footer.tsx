@@ -59,6 +59,8 @@ export default function Footer() {
               alt={settings.storeName}
               width={851}
               height={249}
+              loading="lazy"
+              sizes="110px"
               className="logo-mark h-8 w-auto"
             />
             <p className="text-sm leading-relaxed mt-4 max-w-xs">

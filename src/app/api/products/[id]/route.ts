@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import { isAdmin } from "@/lib/auth";
+import { PRODUCTS_TAG } from "@/lib/server-data";
 
 export async function GET(
   req: NextRequest,
@@ -49,6 +51,7 @@ export async function PUT(
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
     return NextResponse.json(product);
   } catch (error) {
     console.error("PUT /api/products/[id] error:", error);
@@ -77,6 +80,7 @@ export async function DELETE(
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE /api/products/[id] error:", error);

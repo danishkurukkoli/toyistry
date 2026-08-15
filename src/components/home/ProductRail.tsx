@@ -21,6 +21,8 @@ function SkeletonCard() {
 }
 
 interface Props {
+  /** Server-rendered products. When present the rail paints immediately and skips the fetch. */
+  initialProducts?: Product[];
   title: string;
   subtitle?: string;
   /** Which slice of the catalogue to show. */
@@ -33,6 +35,7 @@ interface Props {
 }
 
 export default function ProductRail({
+  initialProducts,
   title,
   subtitle,
   filter,
@@ -41,16 +44,19 @@ export default function ProductRail({
   limit = 8,
   scroll = false,
 }: Props) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const seeded = !!(initialProducts && initialProducts.length > 0);
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [loading, setLoading] = useState(!seeded);
 
   useEffect(() => {
+    // Server-seeded rails never fetch — the products are already in the HTML.
+    if (seeded) return;
     fetchProducts({ ...filter, limit })
       .then((all) => setProducts(all.slice(0, limit)))
       .finally(() => setLoading(false));
     // `filter` is a literal from the parent; the values inside it are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter?.featured, filter?.trending, filter?.category, limit]);
+  }, [seeded, filter?.featured, filter?.trending, filter?.category, limit]);
 
   if (!loading && products.length === 0) return null;
 

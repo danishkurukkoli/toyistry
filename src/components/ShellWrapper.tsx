@@ -10,7 +10,13 @@ import MetaPixel from "@/components/MetaPixel";
 import ClarityScript from "@/components/ClarityScript";
 import { SettingsProvider } from "@/context/SettingsContext";
 
-export default function ShellWrapper({ children }: { children: React.ReactNode }) {
+export default function ShellWrapper({
+  children,
+  initialSettings,
+}: {
+  children: React.ReactNode;
+  initialSettings?: Record<string, unknown>;
+}) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
 
@@ -19,7 +25,7 @@ export default function ShellWrapper({ children }: { children: React.ReactNode }
   }
 
   return (
-    <SettingsProvider>
+    <SettingsProvider initialSettings={initialSettings}>
       <PageTracker />
       <MetaPixel />
       <ClarityScript />

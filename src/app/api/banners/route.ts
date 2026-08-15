@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectDB } from "@/lib/mongodb";
 import Banner from "@/models/Banner";
+import { BANNERS_TAG } from "@/lib/server-data";
 
 const defaultBanners = [
   {
@@ -70,6 +72,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const count = await Banner.countDocuments();
   const banner = await Banner.create({ ...body, order: body.order ?? count });
+  revalidateTag(BANNERS_TAG, { expire: 0 });
   return NextResponse.json(banner, { status: 201 });
 }
 
@@ -80,6 +83,7 @@ export async function PUT(req: NextRequest) {
   const { _id, ...update } = body;
   if (!_id) return NextResponse.json({ error: "Missing _id" }, { status: 400 });
   const banner = await Banner.findByIdAndUpdate(_id, update, { new: true });
+  revalidateTag(BANNERS_TAG, { expire: 0 });
   return NextResponse.json(banner);
 }
 
@@ -89,5 +93,6 @@ export async function DELETE(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
   await Banner.findByIdAndDelete(id);
+  revalidateTag(BANNERS_TAG, { expire: 0 });
   return NextResponse.json({ success: true });
 }

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { connectDB } from "@/lib/mongodb";
 import Settings from "@/models/Settings";
 import { isAdmin } from "@/lib/auth";
+import { SETTINGS_TAG } from "@/lib/server-data";
 
 async function getOrCreateSettings() {
   let settings = await Settings.findOne();
@@ -58,6 +60,10 @@ export async function PUT(req: NextRequest) {
       Object.assign(settings, body);
       await settings.save();
     }
+
+    // The store name and description are cached for page metadata; drop that
+    // cache now so a rename shows up on the next request, not five minutes later.
+    revalidateTag(SETTINGS_TAG, { expire: 0 });
 
     return NextResponse.json(settings);
   } catch (error) {

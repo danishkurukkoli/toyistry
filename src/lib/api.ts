@@ -9,7 +9,7 @@ const useShopify = !!(
 
 // ─── MongoDB normalizers (fallback when Shopify is not configured) ───
 
-function normalizeProduct(p: Record<string, unknown>): Product {
+export function normalizeProduct(p: Record<string, unknown>): Product {
   const rawVariants = Array.isArray(p.variants) ? (p.variants as Record<string, unknown>[]) : [];
 
   return {

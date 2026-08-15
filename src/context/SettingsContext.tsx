@@ -91,13 +91,57 @@ const SettingsContext = createContext<SettingsContextValue>({
   formatPrice: (n) => `₹${n.toFixed(2)}`,
 });
 
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  // Always start from `defaults` so the client's first render matches the server's
-  // exactly — reading localStorage synchronously here (as this used to) differs between
-  // SSR and a returning visitor's first paint, which is a hydration mismatch on every
-  // single page load and forces React to tear down and rebuild the whole tree client-side.
-  const [settings, setSettings] = useState<StoreSettings>(defaults);
-  const [loading, setLoading] = useState(true);
+function mergeSettings(data: Record<string, unknown>): StoreSettings {
+  const merged: StoreSettings = {
+    storeName: (data.storeName as string) || defaults.storeName,
+    storeEmail: (data.storeEmail as string) || defaults.storeEmail,
+    storeDescription: (data.storeDescription as string) || defaults.storeDescription,
+    currency: (data.currency as string) || defaults.currency,
+    currencySymbol: (data.currencySymbol as string) || defaults.currencySymbol,
+    timezone: (data.timezone as string) || defaults.timezone,
+    freeShippingThreshold: (data.freeShippingThreshold as number) ?? defaults.freeShippingThreshold,
+    shippingRate: (data.shippingRate as number) ?? defaults.shippingRate,
+    internationalShipping: (data.internationalShipping as boolean) ?? defaults.internationalShipping,
+    taxRate: (data.taxRate as number) ?? defaults.taxRate,
+    payments: { ...defaults.payments, ...(data.payments as Record<string, boolean>) },
+    notifications: { ...defaults.notifications, ...(data.notifications as Record<string, boolean>) },
+    socialLinks: { ...defaults.socialLinks, ...(data.socialLinks as Record<string, string>) },
+    whatsappNumber: (data.whatsappNumber as string) || "",
+    facebookPixelId: (data.facebookPixelId as string) || "",
+    facebookPixelId2: (data.facebookPixelId2 as string) || "",
+    clarityProjectId: (data.clarityProjectId as string) || "",
+    footerPhone: (data.footerPhone as string) || "",
+    footerAddress: (data.footerAddress as string) || "",
+    announcement: (data.announcement as string) || "",
+    announcementEnabled: (data.announcementEnabled as boolean) ?? false,
+    codOtpEnabled: (data.codOtpEnabled as boolean) ?? false,
+    paymentGateway: (["razorpay", "whatsapp", "cashfree", "phonepe"].includes(data.paymentGateway as string) ? data.paymentGateway : "whatsapp") as "razorpay" | "whatsapp" | "cashfree" | "phonepe",
+    whatsappOrderNumber: (data.whatsappOrderNumber as string) || "",
+    footerShopEnabled: (data.footerShopEnabled as boolean) ?? false,
+    footerCompanyEnabled: (data.footerCompanyEnabled as boolean) ?? false,
+    footerSupportEnabled: (data.footerSupportEnabled as boolean) ?? false,
+    productFeaturesEnabled: (data.productFeaturesEnabled as boolean) ?? false,
+  };
+  return merged;
+}
+
+export function SettingsProvider({
+  children,
+  initialSettings,
+}: {
+  children: ReactNode;
+  /** Settings read on the server and rendered into the HTML. */
+  initialSettings?: Record<string, unknown>;
+}) {
+  // Seeded from the server render, so SSR and the client's first render agree and
+  // there's no fetch on the critical path. Falling back to `defaults` keeps the
+  // two sides identical when the seed is missing — reading localStorage during
+  // render (as this once did) is a hydration mismatch on every page load.
+  const seeded = initialSettings && Object.keys(initialSettings).length > 0;
+  const [settings, setSettings] = useState<StoreSettings>(() =>
+    seeded ? mergeSettings(initialSettings) : defaults
+  );
+  const [loading, setLoading] = useState(!seeded);
 
   // Apply any cached settings post-hydration (a plain effect-driven update, not a
   // render-time difference, so it doesn't trigger a mismatch) to avoid a flash of
@@ -110,36 +154,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const applySettings = (data: Record<string, unknown>) => {
-    const merged: StoreSettings = {
-      storeName: (data.storeName as string) || defaults.storeName,
-      storeEmail: (data.storeEmail as string) || defaults.storeEmail,
-      storeDescription: (data.storeDescription as string) || defaults.storeDescription,
-      currency: (data.currency as string) || defaults.currency,
-      currencySymbol: (data.currencySymbol as string) || defaults.currencySymbol,
-      timezone: (data.timezone as string) || defaults.timezone,
-      freeShippingThreshold: (data.freeShippingThreshold as number) ?? defaults.freeShippingThreshold,
-      shippingRate: (data.shippingRate as number) ?? defaults.shippingRate,
-      internationalShipping: (data.internationalShipping as boolean) ?? defaults.internationalShipping,
-      taxRate: (data.taxRate as number) ?? defaults.taxRate,
-      payments: { ...defaults.payments, ...(data.payments as Record<string, boolean>) },
-      notifications: { ...defaults.notifications, ...(data.notifications as Record<string, boolean>) },
-      socialLinks: { ...defaults.socialLinks, ...(data.socialLinks as Record<string, string>) },
-      whatsappNumber: (data.whatsappNumber as string) || "",
-      facebookPixelId: (data.facebookPixelId as string) || "",
-      facebookPixelId2: (data.facebookPixelId2 as string) || "",
-      clarityProjectId: (data.clarityProjectId as string) || "",
-      footerPhone: (data.footerPhone as string) || "",
-      footerAddress: (data.footerAddress as string) || "",
-      announcement: (data.announcement as string) || "",
-      announcementEnabled: (data.announcementEnabled as boolean) ?? false,
-      codOtpEnabled: (data.codOtpEnabled as boolean) ?? false,
-      paymentGateway: (["razorpay", "whatsapp", "cashfree", "phonepe"].includes(data.paymentGateway as string) ? data.paymentGateway : "whatsapp") as "razorpay" | "whatsapp" | "cashfree" | "phonepe",
-      whatsappOrderNumber: (data.whatsappOrderNumber as string) || "",
-      footerShopEnabled: (data.footerShopEnabled as boolean) ?? false,
-      footerCompanyEnabled: (data.footerCompanyEnabled as boolean) ?? false,
-      footerSupportEnabled: (data.footerSupportEnabled as boolean) ?? false,
-      productFeaturesEnabled: (data.productFeaturesEnabled as boolean) ?? false,
-    };
+    const merged = mergeSettings(data);
     setSettings(merged);
     try { localStorage.setItem("store_settings", JSON.stringify(merged)); } catch {}
   };
@@ -154,7 +169,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  // A seeded provider already has fresh-enough data; don't spend a request on it.
+  useEffect(() => { if (!seeded) load(); }, [seeded]);
 
   const formatPrice = (amount: number) => `${settings.currencySymbol}${amount.toFixed(2)}`;
 

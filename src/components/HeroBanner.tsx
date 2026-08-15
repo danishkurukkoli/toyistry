@@ -57,45 +57,31 @@ const BLOB_TONES = [
   ["bg-mint-300", "bg-grape-300"],
 ];
 
-export default function HeroBanner() {
-  const [banners, setBanners] = useState<BannerData[]>([]);
+export default function HeroBanner({ initialBanners }: { initialBanners?: BannerData[] }) {
+  // Slides arrive from the server render, so the first HTML already contains the
+  // hero and its priority image. Only fall back to the built-in slides when the
+  // database returned nothing — no client fetch, no skeleton, no round trip.
+  const banners = initialBanners && initialBanners.length > 0 ? initialBanners : fallbackBanners;
   const [current, setCurrent] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  // Only slides that have actually been shown get mounted. All three used to sit
+  // in the DOM at opacity 0 — invisible, but still downloaded, so the hero cost
+  // three full-size images before the first one had finished painting.
+  const [mounted, setMounted] = useState<number[]>([0]);
 
-  useEffect(() => {
-    fetch("/api/banners")
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setBanners(
-            data.map((b: Record<string, string>) => ({
-              image: b.image,
-              badge: b.badge || "",
-              title: b.title,
-              highlight: b.highlight || "",
-              description: b.description || "",
-              cta: { label: b.ctaLabel || "Shop now", href: b.ctaHref || "/products" },
-              ctaSecondary: { label: b.ctaSecondaryLabel || "", href: b.ctaSecondaryHref || "" },
-              gradient: b.gradient || "",
-            }))
-          );
-        } else {
-          setBanners(fallbackBanners);
-        }
-      })
-      .catch(() => setBanners(fallbackBanners))
-      .finally(() => setLoaded(true));
+  // Showing a slide is what mounts it, so both state updates happen together in
+  // the event that caused them rather than in a follow-up effect.
+  const show = useCallback((idx: number) => {
+    setCurrent(idx);
+    setMounted((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
   }, []);
 
-  // Keep the active index inside the list if it shrinks, so the dots and
-  // autoplay stay in sync with what's actually rendered.
-  useEffect(() => {
-    setCurrent((prev) => (prev >= banners.length ? 0 : prev));
-  }, [banners.length]);
-
   const next = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % banners.length);
+    setCurrent((prev) => {
+      const idx = (prev + 1) % banners.length;
+      setMounted((m) => (m.includes(idx) ? m : [...m, idx]));
+      return idx;
+    });
   }, [banners.length]);
 
   useEffect(() => {
@@ -106,16 +92,10 @@ export default function HeroBanner() {
 
   const goTo = (idx: number) => {
     setIsAutoPlaying(false);
-    setCurrent(idx);
+    show(idx);
     setTimeout(() => setIsAutoPlaying(true), 12000);
   };
 
-  if (!loaded || banners.length === 0) {
-    return <section className="h-[520px] lg:h-[560px] bg-sun-100 animate-pulse" />;
-  }
-
-  // Clamp rather than index blindly: the slide list can shrink between renders
-  // (a banner removed in admin, or the API list replacing a longer fallback).
   const idx = Math.min(current, banners.length - 1);
   const banner = banners[idx];
   const tone = SLIDE_TONES[idx % SLIDE_TONES.length];
@@ -192,25 +172,28 @@ export default function HeroBanner() {
           {/* Art */}
           <div className="order-2 relative mt-2 lg:mt-0">
             <div className="relative aspect-[4/3] sm:aspect-square max-w-md mx-auto lg:max-w-none">
-              {banners.map((b, i) => (
-                <div
-                  key={i}
-                  className={`absolute inset-0 transition-all duration-700 ${
-                    i === idx ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-                  }`}
-                >
-                  <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden border-4 border-white shadow-2xl shadow-zinc-900/15 rotate-2">
-                    <Image
-                      src={b.image}
-                      alt={b.title}
-                      fill
-                      sizes="(max-width: 1024px) 90vw, 45vw"
-                      className="object-cover"
-                      priority={i === 0}
-                    />
+              {banners.map((b, i) =>
+                mounted.includes(i) ? (
+                  <div
+                    key={i}
+                    className={`absolute inset-0 transition-all duration-700 ${
+                      i === idx ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
+                    }`}
+                  >
+                    <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden border-4 border-white shadow-2xl shadow-zinc-900/15 rotate-2">
+                      <Image
+                        src={b.image}
+                        alt={b.title}
+                        fill
+                        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 70vw, 560px"
+                        quality={70}
+                        className="object-cover"
+                        priority={i === 0}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ) : null
+              )}
 
               {/* Sticker callouts */}
               <div className="absolute -left-2 sm:-left-5 top-6 bg-white rounded-2xl px-4 py-3 shadow-xl sticker-tilt hidden sm:block">

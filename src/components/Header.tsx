@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -53,6 +53,7 @@ export default function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menu, setMenu] = useState<"age" | "shop" | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const storeName = settings.storeName;
@@ -64,8 +65,19 @@ export default function Header() {
       window.location.href = `/search?q=${encodeURIComponent(searchQuery.trim())}`;
       setSearchQuery("");
       setMobileOpen(false);
+      setSearchOpen(false);
     }
   };
+
+  // Escape closes the search panel, matching the mega menu's behaviour.
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
 
   return (
     <>
@@ -134,21 +146,15 @@ export default function Header() {
               </Link>
             </nav>
 
-            {/* Persistent search — desktop */}
-            <form onSubmit={handleSearch} className="hidden lg:flex flex-1 max-w-sm ml-auto">
-              <div className="relative w-full">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search teddies, blocks, puzzles…"
-                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border-2 border-zinc-100 rounded-full text-sm placeholder:text-zinc-400 focus:outline-none focus:border-coral-300 focus:bg-white transition-colors"
-                />
-              </div>
-            </form>
-
-            <div className="flex items-center gap-0.5 ml-auto lg:ml-0">
+            <div className="flex items-center gap-0.5 ml-auto">
+              <button
+                onClick={() => setSearchOpen((open) => !open)}
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                className={`p-2.5 transition-colors ${searchOpen ? "text-coral-600" : "text-zinc-600 hover:text-coral-600"}`}
+              >
+                {searchOpen ? <X size={20} /> : <Search size={20} />}
+              </button>
               <Link href="/track" className="hidden lg:flex p-2.5 text-zinc-600 hover:text-coral-600 transition-colors" aria-label="Track order">
                 <Package size={20} />
               </Link>
@@ -228,19 +234,30 @@ export default function Header() {
           </div>
         )}
 
-        {/* Mobile search — always visible, no tap needed */}
-        <div className="lg:hidden px-4 pb-3">
-          <form onSubmit={handleSearch} className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search toys…"
-              className="w-full pl-10 pr-4 py-2.5 bg-zinc-50 border-2 border-zinc-100 rounded-full text-sm placeholder:text-zinc-400 focus:outline-none focus:border-coral-300 focus:bg-white"
-            />
-          </form>
-        </div>
+        {/* Search — collapsed to an icon until asked for */}
+        {searchOpen && (
+          <div className="border-t border-zinc-100 bg-white">
+            <form onSubmit={handleSearch} className="max-w-2xl mx-auto px-4 sm:px-6 py-3">
+              <div className="relative">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search toys…"
+                  autoFocus
+                  className="w-full pl-11 pr-24 py-3 bg-zinc-50 border-2 border-zinc-100 rounded-full text-sm placeholder:text-zinc-400 focus:outline-none focus:border-coral-300 focus:bg-white transition-colors"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-5 py-2 bg-zinc-900 text-white text-sm font-bold rounded-full hover:bg-coral-500 transition-colors"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Mobile drawer */}
         {mobileOpen && (

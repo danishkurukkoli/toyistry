@@ -167,6 +167,8 @@ function ProductManager() {
     }
   };
 
+  const [seeding, setSeeding] = useState(false);
+
   const fetchProducts = () => {
     setLoading(true);
     // The product manager is the one place that must list hidden products too.
@@ -1401,9 +1403,33 @@ function ProductManager() {
             </table>
           </div>
           {filtered.length === 0 && (
-            <p className="text-center text-sm text-zinc-500 py-8">
-              {search ? "No products match your search" : "No products yet. Click 'Seed Database' on the Dashboard or add a product."}
-            </p>
+            search ? (
+              <p className="text-center text-sm text-zinc-500 py-8">No products match your search</p>
+            ) : (
+              <div className="text-center py-10 px-4">
+                <p className="text-sm text-zinc-500">No products yet. Add one, or start from the 12-toy starter catalogue.</p>
+                <button
+                  onClick={async () => {
+                    setSeeding(true);
+                    try {
+                      const res = await fetch("/api/admin/seed-catalog", { method: "POST" });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || "Failed");
+                      alert(`Added ${data.created} toys and ${data.reviewsAdded} reviews.`);
+                      fetchProducts();
+                    } catch (e) {
+                      alert(`Could not load the starter toys: ${e instanceof Error ? e.message : e}`);
+                    } finally {
+                      setSeeding(false);
+                    }
+                  }}
+                  disabled={seeding}
+                  className="mt-4 px-5 py-2.5 bg-zinc-900 text-white text-sm font-semibold rounded-lg hover:bg-zinc-800 disabled:opacity-50"
+                >
+                  {seeding ? "Loading…" : "Load starter toys"}
+                </button>
+              </div>
+            )
           )}
         </div>
       )}

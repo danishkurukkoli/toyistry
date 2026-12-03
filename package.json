@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "npx tsx scripts/seed-catalog.ts",
-    "migrate-db": "node scripts/migrate-db.mjs"
+    "seed": "npx tsx scripts/seed-catalog.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
